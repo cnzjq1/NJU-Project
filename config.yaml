@@ -1,0 +1,65 @@
+# 文件路径
+pdf_folder: "./data"
+pdf_files:
+  - "handbook.pdf"
+  - "megazine.pdf"
+qa_jsonl_path: "./data/qa_pairs.jsonl"
+vector_store_path: "./vector_store"
+chunk_save_path: "./chunks_db.json"
+log_path: "./logs/run.log"
+
+# 分块参数
+chunk_size: 512
+chunk_overlap: 128
+split_by_section: true  # 开启基于标题语义边界切分
+
+# PDF解析清洗配置
+min_chunk_char_len: 40          # 低于该长度的块直接丢弃（无信息碎片）
+remove_header_footer: true      # 开启页眉页脚过滤
+single_line_threshold: 20       # 单行超短文本判定为噪声阈值
+section_anchor_weight: true     # 优先按章节标题分割，保证语义连贯
+noise_patterns:
+  - "^第\\d+页$"
+  - "^\\d+$"
+  - "版权所有.*保留所有权利"
+  - "www\\..*\\.com"
+  - "^目录$"
+  - "^图\\d+\\s*:"
+
+# 检索参数
+top_k_dense: 50    # 向量召回数量
+top_k_bm25: 50     # BM25召回数量
+fusion_top_n: 40   # 融合后保留候选块
+rerank_top_n: 5   # 重排后最终送入LLM的证据块
+rrf_k: 60          # RRF融合平滑系数
+dense_weight: 0.6  # 稠密检索权重（论文推荐0.6）
+bm25_weight: 0.4   # BM25稀疏检索权重（论文推荐0.4）
+dedup_sim_threshold: 0.95 # 语义去重相似度阈值
+meta_weight_bonus: 0.08   # 同章节元数据加分
+
+# 模型路径
+embedding_model: "./BAAI/bge-small-zh-v1.5"
+rerank_model: "./BAAI/bge-reranker-base"
+
+# LLM配置
+llm_type: "api" # local_qwen / api
+llm_temperature: 0.7  # 低温减少幻觉
+max_output_tokens: 10000
+llm_api:
+  # 公有OpenAI官方接口
+  api_key: "your_api_key_here"
+  base_url: "https://api.deepseek.com"
+  model_name: "deepseek-v4-flash"
+
+# 两级级联重排参数
+stage1_rerank_threshold: 0.05  # 一级粗排过滤阈值，低于该分直接丢弃
+stage1_max_candidate: 10        # 粗排后最多保留多少条进入精排
+stage2_mmr_rerank: true
+mmr_lambda: 0.3
+stage1_content_weight: 0.7    # chunk正文权重
+stage1_section_weight: 0.3    # section标题权重
+# HyDE查询扩展配置
+enable_hyde: True
+hyde_max_tokens: 300
+hyde_temperature: 0.3
+hyde_prompt: "请根据用户问题，撰写几个详细、客观、专业的关联问题，这些问题应与原始问题关联。\n在不改变原意的前提下，拓展问题语言，这些问题将被用于检索到更多更精准的关联语义信息，以辅助问题的最终回答。\n在输出中，不要分点、不要解释，仅输出正文内容：\n用户问题：{query}"
