@@ -32,9 +32,9 @@ project_root/
     │   ├── embedding.py    # BGE嵌入模型全局单例，文本向量化
     │   ├── vector_store.py # Chroma持久化向量库构建、稠密向量检索
     │   ├── bm25_retriever.py # BM25稀疏关键词检索
-    │   ├── fusion_retrieval.py # HyDE四路召回 + MinMax加权+RRF混合融合 + 语义去重
+    │   ├── fusion_retrieval.py # HyDE召回 + MinMax加权+RRF混合融合 + 语义去重
     │   ├── query_expand.py # HyDE虚拟文档查询扩展模块
-    │   └── rerank.py       # 两级级联重排：一级(正文+标题双维度加权打分) + LLM二级精排
+    │   └── rerank.py       # 两级级联重排：一级(正文+标题双维度加权打分) + 二级精排
     ├── generation/
     │   ├── prompt_builder.py # RAG约束Prompt构造，强制引用溯源、禁止幻觉
     │   └── llm_client.py   # OpenAI兼容LLM客户端，支持公有云/本地Qwen服务
@@ -94,8 +94,8 @@ hyde_prompt: "根据问题撰写专业客观回答文本..."
 ### 6. 两级级联重排参数
 ```yaml
 stage1_rerank_threshold: 0.05      # 一级粗排最低分数阈值，低于直接丢弃
-stage1_max_candidate: 12           # 粗排后最多保留多少条进入LLM精排
-stage2_mmr_rerank: true            # 是否开启LLM二级精排
+stage1_max_candidate: 12           # 粗排后最多保留多少条进入精排
+stage2_mmr_rerank: true            # 是否开启二级精排
 mmr_lambda: 0.3
 stage1_content_weight: 0.7         # 一级重排-正文相关性权重
 stage1_section_weight: 0.3         # 一级重排-章节标题相关性权重
@@ -125,6 +125,6 @@ llm_api:
 4. 输入问题获取带文档溯源的答案，输入`exit`退出程序。
 5. 查看对话历史在保存的`rag_output.jsonl`文件
 
-# 注意！LLM输出中有关参考的部分并不代表全部准确的输入数据，在提示中要求其输出这部分内容的目的是防止幻觉。真实rag输入需要查看jsonl文件。jsonl文件不会重复生成，多次运行chat_single的结果会依次写在rag_output.jsonl文件中，每次的问题编号从0开始。
+**注意！LLM输出中有关参考的部分并不代表全部准确的输入数据，在提示中要求其输出这部分内容的目的是防止幻觉。真实rag输入需要查看jsonl文件。jsonl文件不会重复生成，多次运行chat_single的结果会依次写在rag_output.jsonl文件中，每次的问题编号从0开始。**
 
-# 注意！项目依赖的bge-small-zh-v1.5、bge-reranker-base、Qwen3.5-2B，并不在项目中，直接运行在**网络允许条件**下会下载bge-small-zh-v1.5、bge-reranker-base模型，Qwen3.5-2B模型可以通过运行build_up.py配置
+**注意！项目依赖的bge-small-zh-v1.5、bge-reranker-base、Qwen3.5-2B，并不在项目中，直接运行在**网络允许条件**下会下载bge-small-zh-v1.5、bge-reranker-base模型，Qwen3.5-2B模型可以通过运行build_up.py配置。**
