@@ -44,7 +44,7 @@ project_root/
 ```
 
 ## config.yaml 说明
-### 1. 文件路径配置
+### 1. 文件路径
 ```yaml
 pdf_folder: "./data"               # PDF存放根目录
 pdf_files: ["handbook.pdf"]        # 需要处理的PDF文件名列表
@@ -54,7 +54,7 @@ chunk_save_path: "./chunks_db.json" # 分块元数据存储路径
 log_path: "./logs/run.log"         # 日志文件路径
 ```
 
-### 2. PDF预处理清洗参数
+### 2. PDF预处理
 ```yaml
 min_chunk_char_len: 80             # 低于该字符长度的块直接丢弃
 remove_header_footer: true         # 是否裁剪页眉页脚（页面上下10%区域）
@@ -63,14 +63,14 @@ noise_patterns: [页码、版权、网址等正则] # 全局噪声文本黑名�
 section_anchor_weight: true        # 分块优先保留同章节文本语义连贯
 ```
 
-### 3. 分块基础参数
+### 3. 分块基础
 ```yaml
 chunk_size: 512
 chunk_overlap: 128
 split_by_section: true
 ```
 
-### 4. 检索&混合融合参数
+### 4. 检索&混合融合
 ```yaml
 top_k_dense: 30                    # 单轮向量检索召回数量
 top_k_bm25: 30                     # 单轮BM25检索召回数量
@@ -83,7 +83,7 @@ dedup_sim_threshold: 0.95          # 语义去重向量相似度阈值
 meta_weight_bonus: 0.08            # 同时被稠密+BM25召回的块额外加分
 ```
 
-### 5. HyDE查询扩展配置
+### 5. HyDE查询
 ```yaml
 enable_hyde: true                  # 开启/关闭HyDE虚拟文档扩展
 hyde_max_tokens: 384
@@ -91,7 +91,7 @@ hyde_temperature: 0.3              # 低温保证生成内容客观无幻觉
 hyde_prompt: "根据问题撰写专业客观回答文本..."
 ```
 
-### 6. 两级级联重排参数
+### 6. 两级重排参数
 ```yaml
 stage1_rerank_threshold: 0.05      # 一级粗排最低分数阈值，低于直接丢弃
 stage1_max_candidate: 12           # 粗排后最多保留多少条进入精排
@@ -107,7 +107,7 @@ embedding_model: "BGE-bge-small-zh-v1.5本地路径"
 rerank_model: "BGE-bge-reranker-base本地路径"
 ```
 
-### 8. LLM大模型配置
+### 8. LLM
 ```yaml
 llm_type: "api"                   
 llm_temperature: 0.7
@@ -119,9 +119,9 @@ llm_api:
 ```
 
 ## 使用流程
-1. 修改`config.yaml`，配置PDF路径、模型本地路径、LLM api密钥；
-2. 构建离线索引：`python build_index.py`；
-3. 启动问答交互：`python chat_single.py`；
+1. 修改`config.yaml`，配置PDF路径、模型本地路径、**LLM api密钥**；
+2. 构建索引：`python build_index.py`；
+3. 问答交互：`python chat_single.py`；
 4. 输入问题获取带文档溯源的答案，输入`exit`退出程序。
 5. 查看对话历史在保存的`rag_output.jsonl`文件
 
