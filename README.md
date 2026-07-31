@@ -43,7 +43,7 @@ project_root/
         └── logger.py       # 全局日志（控制台+本地文件双输出）
 ```
 
-## config.yaml 全字段说明
+## config.yaml 说明
 ### 1. 文件路径配置
 ```yaml
 pdf_folder: "./data"               # PDF存放根目录
