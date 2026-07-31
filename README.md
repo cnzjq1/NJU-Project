@@ -127,4 +127,4 @@ llm_api:
 
 **注意！LLM输出中有关参考的部分并不代表全部准确的输入数据，在提示中要求其输出这部分内容的目的是防止幻觉。真实rag输入需要查看jsonl文件。jsonl文件不会重复生成，多次运行chat_single的结果会依次写在rag_output.jsonl文件中，每次的问题编号从0开始。**
 
-**注意！项目依赖的bge-small-zh-v1.5、bge-reranker-base、Qwen3.5-2B，并不在项目中，直接运行在网络允许条件下会下载bge-small-zh-v1.5、bge-reranker-base模型，Qwen3.5-2B模型可以通过运行build_up.py配置。**
+**注意！由于上传文件大小限制，项目依赖的bge-small-zh-v1.5、bge-reranker-base、Qwen3.5-2B，并不在项目中，直接运行在网络允许条件下会下载bge-small-zh-v1.5、bge-reranker-base模型，Qwen3.5-2B模型可以通过运行build_up.py配置。**
