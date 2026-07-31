@@ -1,6 +1,6 @@
 # PDF混合检索RAG系统
 ## 项目简介
-基于PDF文档的RAG问答系统，支持本地BGE向量/重排模型 + OpenAI兼容LLM接口，可离线构建索引、交互式问答。
+基于PDF文档的RAG问答系统，支持本地BGE向量/重排模型 + OpenAI兼容LLM接口，可构建索引、交互式问答。
 
 ## 环境依赖
 ```txt
@@ -21,23 +21,23 @@ modelscope
 ```
 project_root/
 ├── build_index.py          # 离线索引构建入口
-├── chat_single.py          # 在线单轮问答交互入口
-├── config.yaml             # 全局配置文件（所有超参/路径）
+├── chat_single.py          # 问答交互入口
+├── config.yaml             # 配置文件
 ├── src/
     ├── preprocess/         # PDF解析、文本清洗、分块
     │   ├── pdf_parser.py   # PDF逐页解析，提取页面文本，识别页面最大字号作为章节section
     │   ├── text_cleaner.py # 文本清洗：去分页符、噪声行、过滤短无意义文本
-    │   ├── chunk_splitter.py # 页面文本递归分块，过滤低信息量碎片块
+    │   ├── chunk_splitter.py # 页面文本递归分块，过滤低信息块
     ├── retrieval/          # 检索、嵌入、重排、HyDE查询扩展
-    │   ├── embedding.py    # BGE嵌入模型全局单例，文本向量化
-    │   ├── vector_store.py # Chroma持久化向量库构建、稠密向量检索
-    │   ├── bm25_retriever.py # BM25稀疏关键词检索
-    │   ├── fusion_retrieval.py # HyDE召回 + MinMax加权+RRF混合融合 + 语义去重
-    │   ├── query_expand.py # HyDE虚拟文档查询扩展模块
-    │   └── rerank.py       # 两级级联重排：一级(正文+标题双维度加权打分) + 二级精排
+    │   ├── embedding.py    # BGE嵌入模型，文本向量化
+    │   ├── vector_store.py # Chroma向量库构建、向量检索
+    │   ├── bm25_retriever.py # BM25关键词检索
+    │   ├── fusion_retrieval.py # HyDE召回 +RRF混合融合 + 语义去重
+    │   ├── query_expand.py # HyDE查询扩展
+    │   └── rerank.py       # 两级重排
     ├── generation/
-    │   ├── prompt_builder.py # RAG约束Prompt构造，强制引用溯源、禁止幻觉
-    │   └── llm_client.py   # OpenAI兼容LLM客户端，支持公有云/本地Qwen服务
+    │   ├── prompt_builder.py # RAG约束Prompt构造，强制引用溯源
+    │   └── llm_client.py   # LLM对话实例
     └── utils/
         ├── file_io.py      # yaml/json/jsonl 文件读写工具
         └── logger.py       # 全局日志（控制台+本地文件双输出）
@@ -50,7 +50,7 @@ pdf_folder: "./data"               # PDF存放根目录
 pdf_files: ["handbook.pdf"]        # 需要处理的PDF文件名列表
 qa_jsonl_path: "./data/qa_pairs.jsonl" # 预留问答对导出路径
 vector_store_path: "./vector_store" # Chroma向量持久化目录
-chunk_save_path: "./chunks_db.json" # 分块元数据存储路径（BM25加载依赖）
+chunk_save_path: "./chunks_db.json" # 分块元数据存储路径
 log_path: "./logs/run.log"         # 日志文件路径
 ```
 
